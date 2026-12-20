@@ -46,7 +46,9 @@ textarea{min-height:64px}
 .hint{font-size:13px;color:var(--mute)}
 .pv{font-size:14px;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:12px}
 .me{display:flex;align-items:center;gap:10px}.me b{font-size:22px;flex:1}
-#fppl>div{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+#fppl>div,#pcl>div{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+#pcl input{width:5.5em;flex:none;text-align:end}#pcl .u{flex:none;min-width:1.5em;color:var(--mute)}
+#pc{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:10px}#pc select,#pc input{background:var(--panel)}
 .x{border:0;background:none;color:var(--acc);font-weight:700;min-height:40px;padding:0 8px;flex:none}
 #msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #msg.on{opacity:1}
@@ -116,6 +118,12 @@ textarea{min-height:64px}
 </div>
 <label class="f">計工方式</label>
 <div class="chips" id="fmode"><button type="button" class="chip" aria-pressed="true" data-m="點工">點工</button><button type="button" class="chip" aria-pressed="false" data-m="計件">計件</button></div>
+<div id="pc" hidden>
+<label class="f">計件項目與數量</label>
+<div id="pcl"></div>
+<button type="button" class="btn sec" id="pcadd">＋ 再加一項</button>
+<p class="hint" id="pchint"></p>
+</div>
 <div class="row2">
 <div><label class="f" for="ft1">上工時間</label><select id="ft1"></select></div>
 <div><label class="f" for="ft2">下工時間</label><select id="ft2"></select></div>
@@ -163,7 +171,7 @@ const radio=(box,b)=>box.querySelectorAll('.chip').forEach(x=>x.setAttribute('ar
 const pick=box=>box.querySelector('[aria-pressed=true]');
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const MOCK=/[?&]mock=1/.test(location.search);
-let S={},crew=[''],idToken='';
+let S={},crew=[''],pcs=[{item:'',qty:''}],idToken='';
 
 function show(v){['load','err','bind','form','mine'].forEach(x=>$('v-'+x).hidden=x!==v);$('tabs').hidden=!(v==='form'||v==='mine');document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
 function fail(t){$('errTxt').textContent=t;$('st').textContent='無法使用';show('err')}
@@ -217,7 +225,7 @@ function start(){
   $('fs').innerHTML=opt(S.sites,'請選擇工地');const ks=ls.get('bg_site');if(S.sites.includes(ks))$('fs').value=ks;
   $('fw').innerHTML=opt(S.works,'請選擇');const kw=ls.get('bg_work');if(S.works.includes(kw))$('fw').value=kw;
   $('gpsHint').hidden=!S.gps;
-  defTimes();drawCrew();
+  defTimes();drawCrew();drawPcs();
   const q=new URLSearchParams(location.search);
   if(q.get('t')==='leave')radio($('ftype'),$('ftype').querySelector('[data-t=leave]')),typeChanged();
   if(q.get('v')==='mine'){show('mine');loadMine()}else show('form');
@@ -241,10 +249,27 @@ function drawCrew(){
   $('fppl').querySelectorAll('select').forEach(s=>s.value=crew[+s.dataset.i]||'');
   preview();
 }
-$('wmode').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;radio($('wmode'),b);crew=b.dataset.w==='crew'?[S.me]:[''];drawCrew()};
+$('wmode').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;radio($('wmode'),b);crew=b.dataset.w==='crew'?[S.me]:[''];drawCrew();drawPcs()};
 $('fppl').onchange=e=>{const s=e.target.closest('select');if(s){crew[+s.dataset.i]=s.value;preview()}};
 $('fppl').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){crew.splice(+b.dataset.rm,1);drawCrew()}};
 $('fadd').onclick=()=>{crew.push('');drawCrew()};
+
+// ---------- 計件項目 ----------
+const unitOf=n=>(S.pieces||[]).find(x=>x.name===n)?.unit||'';
+const isPiece=()=>pick($('fmode')).dataset.m==='計件';
+function drawPcs(){
+  $('pc').hidden=!isPiece();
+  $('pcl').innerHTML=pcs.map((p,i)=>`<div><select data-pi="${i}" aria-label="計件項目${i+1}">${opt((S.pieces||[]).map(x=>x.name),'選擇項目')}</select><input type="number" data-pq="${i}" min="0" step="any" inputmode="decimal" placeholder="數量" aria-label="數量${i+1}" value="${esc(p.qty)}"><span class="u">${esc(unitOf(p.item))}</span>${pcs.length>1?`<button type="button" class="x" data-prm="${i}">移除</button>`:''}</div>`).join('');
+  $('pcl').querySelectorAll('select').forEach(s=>s.value=pcs[+s.dataset.pi].item||'');
+  $('pchint').textContent=crewMode()?'代報多人時，這裡填的數量會記在每一個人身上。':'';
+  preview();
+}
+$('pcl').onchange=e=>{const s=e.target.closest('select');if(s){pcs[+s.dataset.pi].item=s.value;drawPcs()}};
+$('pcl').oninput=e=>{const q=e.target.closest('[data-pq]');if(q){pcs[+q.dataset.pq].qty=q.value;preview()}};
+$('pcl').onclick=e=>{const b=e.target.closest('[data-prm]');if(b){pcs.splice(+b.dataset.prm,1);drawPcs()}};
+$('pcadd').onclick=()=>{pcs.push({item:'',qty:''});drawPcs()};
+const pcList=()=>pcs.filter(p=>p.item||p.qty);
+const pcText=()=>pcList().filter(p=>p.item&&+p.qty>0).map(p=>p.item+' '+(+p.qty)+unitOf(p.item)).join('；');
 
 // ---------- 表單 ----------
 const times=[];for(let h=5;h<24;h++)for(const m of['00','30'])times.push(pad(h)+':'+m);
@@ -252,7 +277,7 @@ $('ft1').innerHTML=opt(times);$('ft2').innerHTML=opt(times);
 const type=()=>pick($('ftype')).dataset.t;
 function typeChanged(){$('wk').hidden=type()!=='work';$('lv').hidden=type()!=='leave';preview()}
 $('ftype').onclick=e=>{const b=e.target.closest('.chip');if(b){radio($('ftype'),b);typeChanged()}};
-$('fmode').onclick=e=>{const b=e.target.closest('.chip');if(b){radio($('fmode'),b);preview()}};
+$('fmode').onclick=e=>{const b=e.target.closest('.chip');if(b){radio($('fmode'),b);drawPcs()}};
 $('fseg').onclick=e=>{const b=e.target.closest('.chip');if(b){tog(b);preview()}};
 $('fbu').onclick=()=>{tog($('fbu'));preview()};
 ['fn','lk','lp'].forEach(i=>$(i).addEventListener('input',preview));
@@ -275,7 +300,8 @@ function preview(){
   const dian=pick($('fmode')).dataset.m==='點工',night=Math.max(0,Math.round(+$('fn').value||0));
   const v=x=>x?(dian?1:0):'—',notes=[];
   if(seg('lunch'))notes.push('午加');if(night>0&&!dian)notes.push('夜加計件');if(on($('fbu')))notes.push('補工');
-  $('fpv').innerHTML=`每人記為：上午 <b>${v(seg('am'))}</b>，下午 <b>${v(seg('pm'))}</b>，夜加 <b>${dian?night:0}</b> 小時${notes.length?'，備註「'+esc(notes.join('、'))+'」':''}${on($('fbu'))?'，<b style="color:var(--acc)">標為待確認</b>':''}`;
+  const pt=dian?'':pcText();
+  $('fpv').innerHTML=`${pt?'計件：<b>'+esc(pt)+'</b><br>':''}每人記為：上午 <b>${v(seg('am'))}</b>，下午 <b>${v(seg('pm'))}</b>，夜加 <b>${dian?night:0}</b> 小時${notes.length?'，備註「'+esc(notes.join('、'))+'」':''}${on($('fbu'))?'，<b style="color:var(--acc)">標為待確認</b>':''}`;
 }
 
 function getLoc(){
@@ -295,6 +321,13 @@ $('fm').onsubmit=async e=>{
   else{
     if(!$('fs').value)return toast('請選工地');
     if(!seg('am')&&!seg('pm')&&!seg('lunch')&&!(+$('fn').value))return toast('請選時段或填夜加');
+    if(isPiece()){
+      const L=pcList();
+      if(!L.length)return toast('計件請填項目和數量');
+      if(L.some(p=>!p.item))return toast('請選計件項目');
+      if(L.some(p=>!(+p.qty>0)))return toast('請填計件數量');
+      body.pieces=L.map(p=>({item:p.item,qty:+p.qty}));
+    }
     Object.assign(body,{site:$('fs').value,area:$('fa').value.trim(),work:$('fw').value,mode:pick($('fmode')).dataset.m,start:$('ft1').value,end:$('ft2').value,am:seg('am'),pm:seg('pm'),lunch:seg('lunch'),night:+$('fn').value||0,bu:on($('fbu'))});
     ls.set('bg_site',body.site);ls.set('bg_work',body.work);
   }
@@ -304,11 +337,11 @@ $('fm').onsubmit=async e=>{
     const r=await api('submit',body);
     const md=d.slice(5).replace('-','/');
     const txt=lv?`📝 請假 ${md}\n${body.leave}・${$('lp').selectedOptions[0].text}\n${r.names.join('、')}`
-      :`✅ 報工 ${md}\n${body.site}${body.area?' '+body.area:''}｜${body.mode}\n${body.start}–${body.end}${body.night&&body.mode==='點工'?`｜夜加 ${body.night} 小時`:''}\n${r.names.join('、')}`;
+      :`✅ 報工 ${md}\n${body.site}${body.area?' '+body.area:''}｜${body.mode}\n${body.start}–${body.end}${body.night&&body.mode==='點工'?`｜夜加 ${body.night} 小時`:''}${body.pieces?'\n'+pcText():''}\n${r.names.join('、')}`;
     toast(lv?`已送出 ${r.count} 人的請假`:`已送出 ${r.count} 人的報工`);
     // 在聊天室留下一則確認訊息（不佔官方帳號免費則數）
     if(!MOCK&&liff.isInClient()&&liff.getContext()?.type!=='external'){try{await liff.sendMessages([{type:'text',text:txt}])}catch(_){}}
-    $('fnote').value='';$('fbu').setAttribute('aria-pressed','false');crew=crewMode()?[S.me]:[''];drawCrew();
+    $('fnote').value='';$('fbu').setAttribute('aria-pressed','false');crew=crewMode()?[S.me]:[''];drawCrew();pcs=[{item:'',qty:''}];drawPcs();
   }catch(err){toast('送出失敗：'+err.message)}
   btn.disabled=false;btn.textContent='送出';
 };
@@ -325,7 +358,7 @@ async function loadMine(){
     $('mkp').innerHTML=`<div><b>${dates.size}</b><span>出工天數</span></div><div><b>${dd}</b><span>點工（日）</span></div><div><b>${nt}</b><span>夜加（時）</span></div>`+(lv?`<div><b>${lv}</b><span>請假（日）</span></div>`:'');
     $('mlist').innerHTML=r.list.length?r.list.map(x=>{
       const L=x.type==='請假';
-      const body=L?`${esc(x.note)}`:`${esc(x.site)}${x.area?' '+esc(x.area):''}${x.work?'・'+esc(x.work):''}<br><span class="hint">${esc(x.mode)}｜${esc(x.start)}–${esc(x.end)}｜上午 ${esc(x.am||'—')} 下午 ${esc(x.pm||'—')}${x.night?`｜夜加 ${esc(x.night)} 時`:''}${x.note?'｜'+esc(x.note):''}</span>`;
+      const body=L?`${esc(x.note)}`:`${esc(x.site)}${x.area?' '+esc(x.area):''}${x.work?'・'+esc(x.work):''}<br><span class="hint">${esc(x.mode)}｜${esc(x.start)}–${esc(x.end)}｜上午 ${esc(x.am||'—')} 下午 ${esc(x.pm||'—')}${x.night?`｜夜加 ${esc(x.night)} 時`:''}${x.note?'｜'+esc(x.note):''}</span>${x.piece?`<br><b>計件：${esc(x.piece)}</b>`:''}`;
       return`<div class="rec ${x.bu?'bu':L?'lv':''}"><div class="t"><b>${esc(x.date.slice(5).replace('-','/'))}</b><span>${esc(x.name)}</span>${L?'<span class="tag">請假</span>':''}${x.bu?'<span class="tag">待確認</span>':''}${x.by!==x.name?`<span class="hint">${esc(x.by)} 代報</span>`:''}${x.mineToday&&S.canDel?`<button class="x" style="margin-left:auto" data-del="${esc(x.id)}">刪除</button>`:''}</div><div class="d">${body}</div></div>`}).join(''):'<div class="card hint">這個月還沒有紀錄。</div>';
   }catch(e){$('mlist').innerHTML=`<div class="card hint">${esc(e.message)}</div>`}
 }
@@ -339,13 +372,13 @@ $('mlist').onclick=async e=>{
 // ---------- 預覽用假資料（網址加 ?mock=1）----------
 const M={rows:[],bound:''};
 function mockApi(a,d){
-  const cfg={people:['楊曜綸','陳永昇','宗惠','嘉真','冠文'],leaders:['楊曜綸'],sites:['大三億 F20','嘉義 AP7','本工-工廠'],works:['電焊','監火','其他']};
+  const cfg={people:['楊曜綸','陳永昇','宗惠','嘉真','冠文'],leaders:['楊曜綸'],sites:['大三億 F20','嘉義 AP7','本工-工廠'],works:['電焊','監火','其他'],pieces:[{name:'鋼筋續接器焊接',unit:'個'},{name:'鋼筋搭接焊',unit:'處'},{name:'其他',unit:'式'}]};
   const t=new Date(),today=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
-  const init=()=>({ok:true,me:M.bound,lineName:'楊曜綸',today,leader:cfg.leaders.includes(M.bound),start:'08:00',people:cfg.people,sites:cfg.sites,works:cfg.works,free:cfg.people,gps:false,canDel:true});
+  const init=()=>({ok:true,me:M.bound,lineName:'楊曜綸',today,leader:cfg.leaders.includes(M.bound),start:'08:00',people:cfg.people,sites:cfg.sites,works:cfg.works,pieces:cfg.pieces,free:cfg.people,gps:false,canDel:true});
   return new Promise(r=>setTimeout(()=>{
     if(a==='init')return r(init());
     if(a==='bind'){M.bound=d.name;return r(init())}
-    if(a==='submit'){const ns=d.crew.length?d.crew:[M.bound];ns.forEach((n,i)=>M.rows.unshift({id:Date.now()+'_'+i,date:d.date,name:n,type:d.type==='leave'?'請假':'報工',site:d.site||'請假',area:d.area,work:d.work,mode:d.mode,start:d.start,end:d.end,am:d.am?1:'',pm:d.pm?1:'',night:d.night||'',note:d.type==='leave'?d.leave+'・全天':d.note,leaveDays:d.type==='leave'?1:'',by:M.bound,bu:d.bu,mineToday:true}));return r({ok:true,count:ns.length,names:ns})}
+    if(a==='submit'){const ns=d.crew.length?d.crew:[M.bound];ns.forEach((n,i)=>M.rows.unshift({id:Date.now()+'_'+i,date:d.date,name:n,type:d.type==='leave'?'請假':'報工',site:d.site||'請假',area:d.area,work:d.work,mode:d.mode,start:d.start,end:d.end,am:d.am?1:'',pm:d.pm?1:'',night:d.night||'',note:d.type==='leave'?d.leave+'・全天':d.note,piece:(d.pieces||[]).map(p=>p.item+' '+p.qty+(cfg.pieces.find(x=>x.name===p.item)||{}).unit).join('；'),leaveDays:d.type==='leave'?1:'',by:M.bound,bu:d.bu,mineToday:true}));return r({ok:true,count:ns.length,names:ns})}
     if(a==='mine')return r({ok:true,list:M.rows});
     if(a==='del'){M.rows=M.rows.filter(x=>x.id!==d.id);return r({ok:true})}
   },300));
