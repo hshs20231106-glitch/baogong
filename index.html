@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>銲昇報工</title>
+<script>
+// ===== 只要改這兩行 =====
+const LIFF_ID = '2013292815-A2fpRykY';            // 例：1234567890-AbcdEfgh
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxMNso_35_qoJXGMhaoug80_8-chXC3XaI--2pxfdPjc0_GunDIGZnfUH681jPh-_2IaQ/exec'; // 例：https://script.google.com/macros/s/xxxx/exec
+// ========================
+</script>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{color-scheme:light;--bg:#eef1f7;--panel:#fff;--ink:#0e1530;--mute:#5a6482;--line:#d6dbe8;--band:#0b1f4b;--acc:#e0115f;--ok:#0a7a4b;--warn:#fff4c2;--bad:#ffe0ea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--band);color:#fff;padding:14px 16px 0;padding-top:max(14px,env(safe-area-inset-top))}
+header .in{max-width:640px;margin:auto}
+header h1{font-size:24px;line-height:1.1;margin:0 0 2px;font-weight:700}
+header h1 b{color:#ff5c93}
+#st{font-size:13px;color:#b9c3e3;margin:0 0 8px}
+nav{display:flex;gap:4px}
+nav button{flex:1;background:none;border:0;color:#b9c3e3;padding:10px 8px;min-height:44px;border-bottom:3px solid transparent;font-weight:500}
+nav button[aria-selected=true]{color:#fff;border-color:var(--acc)}
+main{max-width:640px;margin:auto;padding:14px 14px 40px}
+[hidden]{display:none!important}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label.f{display:block;font-weight:700;margin:14px 0 6px}label.f:first-child{margin-top:0}
+input[type=date],input[type=number],input[type=month],input[type=text],select,textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+textarea{min-height:64px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);font-weight:500}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px;margin-bottom:4px}
+.seg .chip{border:0;border-radius:9px;background:none}
+.seg .chip[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0002}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{min-height:48px;padding:10px 18px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700}
+.btn.sec{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5}
+.big{width:100%;font-size:18px;margin-top:16px}
+.hint{font-size:13px;color:var(--mute)}
+.pv{font-size:14px;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:12px}
+.me{display:flex;align-items:center;gap:10px}.me b{font-size:22px;flex:1}
+#fppl>div{display:flex;gap:6px;margin-bottom:8px;align-items:center}
+.x{border:0;background:none;color:var(--acc);font-weight:700;min-height:40px;padding:0 8px;flex:none}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--band);color:#fff;padding:12px 18px;border-radius:12px;font-weight:500;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#msg.on{opacity:1}
+.center{text-align:center;padding:40px 16px}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;margin:0 auto 12px;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(1turn)}}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kp div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.kp b{display:block;font-size:24px;line-height:1.2}
+.kp span{font-size:12px;color:var(--mute)}
+.rec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.rec.bu{background:var(--bad)}.rec.lv{color:var(--mute)}
+.rec .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rec .t b{font-size:16px}
+.tag{font-size:12px;padding:1px 7px;border-radius:6px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.rec .d{font-size:14px;margin-top:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>銲昇<b>報工</b></h1>
+<p id="st">連線中…</p>
+<nav id="tabs" hidden>
+<button data-v="form" aria-selected="true">報工／請假</button>
+<button data-v="mine" aria-selected="false">我的紀錄</button>
+</nav>
+</div></header>
+
+<main>
+<section id="v-load" class="center"><div class="spin"></div><div id="loadTxt">正在連線…</div></section>
+
+<section id="v-err" class="card center" hidden>
+<p id="errTxt" style="font-weight:700"></p>
+<button class="btn" onclick="location.reload()">重新整理</button>
+</section>
+
+<section id="v-bind" hidden>
+<div class="card">
+<label class="f" for="bme">第一次使用：請選你的姓名</label>
+<select id="bme"></select>
+<p class="hint">選好之後，這個 LINE 帳號就固定是你，之後打開就直接報工。選錯了要找管理員重設。</p>
+<button class="btn big" id="bgo">確定，這是我</button>
+</div>
+</section>
+
+<section id="v-form" hidden>
+<div class="card">
+<div class="me"><span class="hint">報工人</span><b id="wname"></b></div>
+<div class="seg" id="wmode" hidden style="margin-top:10px"><button type="button" class="chip" aria-pressed="true" data-w="self">只報自己</button><button type="button" class="chip" aria-pressed="false" data-w="crew">代報組員</button></div>
+</div>
+<form class="card" id="fm" novalidate>
+<div class="seg" id="ftype"><button type="button" class="chip" aria-pressed="true" data-t="work">報工</button><button type="button" class="chip" aria-pressed="false" data-t="leave">請假</button></div>
+<label class="f" for="fd">日期</label>
+<input type="date" id="fd" required>
+<div id="crew" hidden>
+<label class="f">人員 <span class="hint" id="fcnt"></span></label>
+<div id="fppl"></div>
+<button type="button" class="btn sec" id="fadd">＋ 再加一人</button>
+</div>
+<div id="wk">
+<label class="f" for="fs">工地</label>
+<select id="fs"></select>
+<div class="row2">
+<div><label class="f" for="fa">區域／樓層</label><input type="text" id="fa" placeholder="例：4F 西側"></div>
+<div><label class="f" for="fw">工作內容</label><select id="fw"></select></div>
+</div>
+<label class="f">計工方式</label>
+<div class="chips" id="fmode"><button type="button" class="chip" aria-pressed="true" data-m="點工">點工</button><button type="button" class="chip" aria-pressed="false" data-m="計件">計件</button></div>
+<div class="row2">
+<div><label class="f" for="ft1">上工時間</label><select id="ft1"></select></div>
+<div><label class="f" for="ft2">下工時間</label><select id="ft2"></select></div>
+</div>
+<p class="hint">下工時間早於上工時間＝跨日，加班記在開工那天。</p>
+<label class="f">時段（依時間自動帶入，可再修改）</label>
+<div class="chips" id="fseg"><button type="button" class="chip" aria-pressed="true" data-s="am">上午</button><button type="button" class="chip" aria-pressed="true" data-s="pm">下午</button><button type="button" class="chip" aria-pressed="false" data-s="lunch">午加</button></div>
+<div class="row2">
+<div><label class="f" for="fn">夜加時數</label><input type="number" id="fn" min="0" max="12" step="1" value="0" inputmode="numeric"></div>
+<div><label class="f">補工</label><div class="chips"><button type="button" class="chip" id="fbu" aria-pressed="false">補工（待確認）</button></div></div>
+</div>
+</div>
+<div id="lv" hidden>
+<div class="row2">
+<div><label class="f" for="lk">假別</label><select id="lk"><option>事假</option><option>病假</option><option>特休</option><option>公假</option><option>其他</option></select></div>
+<div><label class="f" for="lp">時間</label><select id="lp"><option value="all">全天</option><option value="am">上午</option><option value="pm">下午</option></select></div>
+</div>
+</div>
+<label class="f" for="fnote">備註</label>
+<textarea id="fnote" placeholder="例：特殊情況、請假原因"></textarea>
+<div class="pv" id="fpv"></div>
+<p class="hint" id="gpsHint" hidden>送出時會一起記錄手機定位。</p>
+<button class="btn big" id="fgo">送出</button>
+</form>
+</section>
+
+<section id="v-mine" hidden>
+<div class="card" style="padding:12px 16px"><label class="f" for="mm">月份</label><input type="month" id="mm"></div>
+<div class="kp" id="mkp"></div>
+<div id="mlist"></div>
+</section>
+</main>
+<div id="msg" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const toast=t=>{const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove('on'),3000)};
+const opt=(list,ph)=>(ph?`<option value="">${ph}</option>`:'')+list.map(x=>`<option>${esc(x)}</option>`).join('');
+const on=b=>b.getAttribute('aria-pressed')==='true';
+const tog=b=>b.setAttribute('aria-pressed',!on(b));
+const radio=(box,b)=>box.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const pick=box=>box.querySelector('[aria-pressed=true]');
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const MOCK=/[?&]mock=1/.test(location.search);
+let S={},crew=[''],idToken='';
+
+function show(v){['load','err','bind','form','mine'].forEach(x=>$('v-'+x).hidden=x!==v);$('tabs').hidden=!(v==='form'||v==='mine');document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v))}
+function fail(t){$('errTxt').textContent=t;$('st').textContent='無法使用';show('err')}
+
+// ---------- 呼叫後端 ----------
+async function api(action,data={}){
+  if(MOCK)return mockApi(action,data);
+  let r;
+  try{
+    const res=await fetch(GAS_URL,{method:'POST',body:JSON.stringify({action,idToken,...data})});
+    r=await res.json();
+  }catch(e){throw new Error('連不上伺服器，請確認網路後再試')}
+  if(!r.ok){
+    if(r.code==='auth'&&!sessionStorage.getItem('relog')){sessionStorage.setItem('relog','1');liff.isInClient()?location.reload():liff.login({redirectUri:location.href});await new Promise(()=>{})}
+    const e=new Error(r.msg||'發生錯誤');e.code=r.code;throw e;
+  }
+  sessionStorage.removeItem('relog');
+  return r;
+}
+
+// ---------- 啟動 ----------
+(async()=>{
+  try{
+    if(!MOCK){
+      if(LIFF_ID.startsWith('請')||GAS_URL.startsWith('請'))return fail('還沒設定 LIFF ID 或 Apps Script 網址（index.html 最上面兩行）');
+      $('loadTxt').textContent='正在登入 LINE…';
+      await liff.init({liffId:LIFF_ID});
+      if(!liff.isLoggedIn()){liff.login({redirectUri:location.href});return}
+      idToken=liff.getIDToken();
+      if(!idToken)return fail('LIFF 沒有開啟 openid 權限，請管理員到 LINE Developers 勾選 openid');
+    }
+    $('loadTxt').textContent='讀取名單…';
+    S=await api('init');
+    start();
+  }catch(e){fail(e.message||String(e))}
+})();
+
+function start(){
+  if(!S.me){
+    $('st').textContent='LINE：'+(S.lineName||'');
+    $('bme').innerHTML=opt(S.free,'請選擇你的姓名');
+    if(S.free.includes(S.lineName))$('bme').value=S.lineName;
+    if(!S.free.length)$('bme').innerHTML='<option value="">名單上的人都已綁定，請找管理員</option>';
+    return show('bind');
+  }
+  $('st').textContent=S.me+(S.leader?'・領班':'')+'・'+S.today;
+  $('wname').textContent=S.me;
+  $('wmode').hidden=!S.leader;
+  $('fd').value=S.today;
+  $('mm').value=S.today.slice(0,7);
+  $('fs').innerHTML=opt(S.sites,'請選擇工地');const ks=ls.get('bg_site');if(S.sites.includes(ks))$('fs').value=ks;
+  $('fw').innerHTML=opt(S.works,'請選擇');const kw=ls.get('bg_work');if(S.works.includes(kw))$('fw').value=kw;
+  $('gpsHint').hidden=!S.gps;
+  defTimes();drawCrew();
+  const q=new URLSearchParams(location.search);
+  if(q.get('t')==='leave')radio($('ftype'),$('ftype').querySelector('[data-t=leave]')),typeChanged();
+  if(q.get('v')==='mine'){show('mine');loadMine()}else show('form');
+}
+
+$('bgo').onclick=async()=>{
+  const n=$('bme').value;if(!n)return toast('請先選你的姓名');
+  const b=$('bgo');b.disabled=true;
+  try{S=await api('bind',{name:n});toast('完成！之後打開就直接報工');start()}catch(e){toast(e.message)}
+  b.disabled=false;
+};
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{show(b.dataset.v);if(b.dataset.v==='mine')loadMine()});
+
+// ---------- 代報 ----------
+const crewMode=()=>S.leader&&pick($('wmode')).dataset.w==='crew';
+const people=()=>crewMode()?[...new Set(crew.filter(Boolean))]:[S.me];
+function drawCrew(){
+  $('crew').hidden=!crewMode();
+  $('fppl').innerHTML=crew.map((p,i)=>`<div><select data-i="${i}" aria-label="人員${i+1}">${opt(S.people,'選擇人員')}</select>${crew.length>1?`<button type="button" class="x" data-rm="${i}">移除</button>`:''}</div>`).join('');
+  $('fppl').querySelectorAll('select').forEach(s=>s.value=crew[+s.dataset.i]||'');
+  preview();
+}
+$('wmode').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;radio($('wmode'),b);crew=b.dataset.w==='crew'?[S.me]:[''];drawCrew()};
+$('fppl').onchange=e=>{const s=e.target.closest('select');if(s){crew[+s.dataset.i]=s.value;preview()}};
+$('fppl').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){crew.splice(+b.dataset.rm,1);drawCrew()}};
+$('fadd').onclick=()=>{crew.push('');drawCrew()};
+
+// ---------- 表單 ----------
+const times=[];for(let h=5;h<24;h++)for(const m of['00','30'])times.push(pad(h)+':'+m);
+$('ft1').innerHTML=opt(times);$('ft2').innerHTML=opt(times);
+const type=()=>pick($('ftype')).dataset.t;
+function typeChanged(){$('wk').hidden=type()!=='work';$('lv').hidden=type()!=='leave';preview()}
+$('ftype').onclick=e=>{const b=e.target.closest('.chip');if(b){radio($('ftype'),b);typeChanged()}};
+$('fmode').onclick=e=>{const b=e.target.closest('.chip');if(b){radio($('fmode'),b);preview()}};
+$('fseg').onclick=e=>{const b=e.target.closest('.chip');if(b){tog(b);preview()}};
+$('fbu').onclick=()=>{tog($('fbu'));preview()};
+['fn','lk','lp'].forEach(i=>$(i).addEventListener('input',preview));
+const mins=t=>{const[h,m]=t.split(':');return h*60+ +m};
+function defTimes(){$('ft1').value=S.start||'08:00';$('ft2').value='17:00';fromTimes()}
+// 依上下工時間帶入時段與夜加（與原報工頁相同）
+function fromTimes(){
+  const a=mins($('ft1').value);let b=mins($('ft2').value);if(b<=a)b+=1440;
+  const sg=s=>$('fseg').querySelector(`[data-s=${s}]`);
+  sg('am').setAttribute('aria-pressed',a<720&&Math.min(b,720)-Math.max(a,480)>=120);
+  sg('pm').setAttribute('aria-pressed',b>780&&Math.min(b,1020)-Math.max(a,780)>=120);
+  $('fn').value=Math.max(0,Math.floor((b-Math.max(a,1020))/60));
+  preview();
+}
+$('ft1').onchange=fromTimes;$('ft2').onchange=fromTimes;
+const seg=s=>on($('fseg').querySelector(`[data-s=${s}]`));
+function preview(){
+  const ps=people();$('fcnt').textContent=crewMode()&&ps.length?`已選 ${ps.length} 人`:'';
+  if(type()==='leave'){$('fpv').innerHTML=`${esc(ps.join('、')||'（未選人員）')}：${esc($('lk').value)}・${esc($('lp').selectedOptions[0].text)}`;return}
+  const dian=pick($('fmode')).dataset.m==='點工',night=Math.max(0,Math.round(+$('fn').value||0));
+  const v=x=>x?(dian?1:0):'—',notes=[];
+  if(seg('lunch'))notes.push('午加');if(night>0&&!dian)notes.push('夜加計件');if(on($('fbu')))notes.push('補工');
+  $('fpv').innerHTML=`每人記為：上午 <b>${v(seg('am'))}</b>，下午 <b>${v(seg('pm'))}</b>，夜加 <b>${dian?night:0}</b> 小時${notes.length?'，備註「'+esc(notes.join('、'))+'」':''}${on($('fbu'))?'，<b style="color:var(--acc)">標為待確認</b>':''}`;
+}
+
+function getLoc(){
+  return new Promise(res=>{
+    if(!S.gps||!navigator.geolocation)return res('');
+    navigator.geolocation.getCurrentPosition(p=>res(`${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)} ±${Math.round(p.coords.accuracy)}m`),()=>res('未取得定位'),{enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+  });
+}
+
+$('fm').onsubmit=async e=>{
+  e.preventDefault();
+  const d=$('fd').value,ps=people(),lv=type()==='leave';
+  if(!d)return toast('請選日期');
+  if(!ps.length)return toast('請至少選一位人員');
+  const body={type:lv?'leave':'work',date:d,crew:crewMode()?ps:[],note:$('fnote').value.trim()};
+  if(lv)Object.assign(body,{leave:$('lk').value,part:$('lp').value});
+  else{
+    if(!$('fs').value)return toast('請選工地');
+    if(!seg('am')&&!seg('pm')&&!seg('lunch')&&!(+$('fn').value))return toast('請選時段或填夜加');
+    Object.assign(body,{site:$('fs').value,area:$('fa').value.trim(),work:$('fw').value,mode:pick($('fmode')).dataset.m,start:$('ft1').value,end:$('ft2').value,am:seg('am'),pm:seg('pm'),lunch:seg('lunch'),night:+$('fn').value||0,bu:on($('fbu'))});
+    ls.set('bg_site',body.site);ls.set('bg_work',body.work);
+  }
+  const btn=$('fgo');btn.disabled=true;btn.textContent='送出中…';
+  try{
+    body.loc=await getLoc();
+    const r=await api('submit',body);
+    const md=d.slice(5).replace('-','/');
+    const txt=lv?`📝 請假 ${md}\n${body.leave}・${$('lp').selectedOptions[0].text}\n${r.names.join('、')}`
+      :`✅ 報工 ${md}\n${body.site}${body.area?' '+body.area:''}｜${body.mode}\n${body.start}–${body.end}${body.night&&body.mode==='點工'?`｜夜加 ${body.night} 小時`:''}\n${r.names.join('、')}`;
+    toast(lv?`已送出 ${r.count} 人的請假`:`已送出 ${r.count} 人的報工`);
+    // 在聊天室留下一則確認訊息（不佔官方帳號免費則數）
+    if(!MOCK&&liff.isInClient()&&liff.getContext()?.type!=='external'){try{await liff.sendMessages([{type:'text',text:txt}])}catch(_){}}
+    $('fnote').value='';$('fbu').setAttribute('aria-pressed','false');crew=crewMode()?[S.me]:[''];drawCrew();
+  }catch(err){toast('送出失敗：'+err.message)}
+  btn.disabled=false;btn.textContent='送出';
+};
+
+// ---------- 我的紀錄 ----------
+$('mm').onchange=loadMine;
+async function loadMine(){
+  $('mlist').innerHTML='<div class="center"><div class="spin"></div></div>';$('mkp').innerHTML='';
+  try{
+    const r=await api('mine',{month:$('mm').value});
+    const own=r.list.filter(x=>x.name===S.me);
+    const dates=new Set(own.filter(x=>x.type==='報工').map(x=>x.date));
+    const dd=own.reduce((a,x)=>a+(+x.am||0)+(+x.pm||0),0)/2,nt=own.reduce((a,x)=>a+(+x.night||0),0),lv=own.reduce((a,x)=>a+(+x.leaveDays||0),0);
+    $('mkp').innerHTML=`<div><b>${dates.size}</b><span>出工天數</span></div><div><b>${dd}</b><span>點工（日）</span></div><div><b>${nt}</b><span>夜加（時）</span></div>`+(lv?`<div><b>${lv}</b><span>請假（日）</span></div>`:'');
+    $('mlist').innerHTML=r.list.length?r.list.map(x=>{
+      const L=x.type==='請假';
+      const body=L?`${esc(x.note)}`:`${esc(x.site)}${x.area?' '+esc(x.area):''}${x.work?'・'+esc(x.work):''}<br><span class="hint">${esc(x.mode)}｜${esc(x.start)}–${esc(x.end)}｜上午 ${esc(x.am||'—')} 下午 ${esc(x.pm||'—')}${x.night?`｜夜加 ${esc(x.night)} 時`:''}${x.note?'｜'+esc(x.note):''}</span>`;
+      return`<div class="rec ${x.bu?'bu':L?'lv':''}"><div class="t"><b>${esc(x.date.slice(5).replace('-','/'))}</b><span>${esc(x.name)}</span>${L?'<span class="tag">請假</span>':''}${x.bu?'<span class="tag">待確認</span>':''}${x.by!==x.name?`<span class="hint">${esc(x.by)} 代報</span>`:''}${x.mineToday&&S.canDel?`<button class="x" style="margin-left:auto" data-del="${esc(x.id)}">刪除</button>`:''}</div><div class="d">${body}</div></div>`}).join(''):'<div class="card hint">這個月還沒有紀錄。</div>';
+  }catch(e){$('mlist').innerHTML=`<div class="card hint">${esc(e.message)}</div>`}
+}
+$('mlist').onclick=async e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='確定刪除？';setTimeout(()=>{b.dataset.ok='';b.textContent='刪除'},3000);return}
+  b.disabled=true;
+  try{await api('del',{id:b.dataset.del});toast('已刪除');loadMine()}catch(err){toast(err.message);b.disabled=false}
+};
+
+// ---------- 預覽用假資料（網址加 ?mock=1）----------
+const M={rows:[],bound:''};
+function mockApi(a,d){
+  const cfg={people:['楊曜綸','陳永昇','宗惠','嘉真','冠文'],leaders:['楊曜綸'],sites:['大三億 F20','嘉義 AP7','本工-工廠'],works:['電焊','監火','其他']};
+  const t=new Date(),today=t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+  const init=()=>({ok:true,me:M.bound,lineName:'楊曜綸',today,leader:cfg.leaders.includes(M.bound),start:'08:00',people:cfg.people,sites:cfg.sites,works:cfg.works,free:cfg.people,gps:false,canDel:true});
+  return new Promise(r=>setTimeout(()=>{
+    if(a==='init')return r(init());
+    if(a==='bind'){M.bound=d.name;return r(init())}
+    if(a==='submit'){const ns=d.crew.length?d.crew:[M.bound];ns.forEach((n,i)=>M.rows.unshift({id:Date.now()+'_'+i,date:d.date,name:n,type:d.type==='leave'?'請假':'報工',site:d.site||'請假',area:d.area,work:d.work,mode:d.mode,start:d.start,end:d.end,am:d.am?1:'',pm:d.pm?1:'',night:d.night||'',note:d.type==='leave'?d.leave+'・全天':d.note,leaveDays:d.type==='leave'?1:'',by:M.bound,bu:d.bu,mineToday:true}));return r({ok:true,count:ns.length,names:ns})}
+    if(a==='mine')return r({ok:true,list:M.rows});
+    if(a==='del'){M.rows=M.rows.filter(x=>x.id!==d.id);return r({ok:true})}
+  },300));
+}
+}
+</script>
+</body>
+</html>
